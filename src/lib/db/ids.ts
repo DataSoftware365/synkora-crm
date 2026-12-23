@@ -57,6 +57,8 @@ const prefixes = {
   // 085 — seguimientos automatizados
   automation: "au",
   scheduledFollowup: "sf",
+  // SYNKORA — cotizaciones
+  quote: "cot",
 } as const;
 
 export type IdKind = keyof typeof prefixes;

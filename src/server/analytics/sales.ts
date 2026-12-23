@@ -276,7 +276,7 @@ async function serieTemporal(
             bucket: localDateExpr(schema.leadStageEvent.occurredAt, timezone, porMes),
             leadId: schema.leadStageEvent.leadId,
             lastAt: sql<number>`extract(epoch from max(${schema.leadStageEvent.occurredAt}))::float`,
-            cents: sql<number>`coalesce(max(case when ${schema.lead.amountCents} is not null and coalesce(${schema.lead.currency}, ${businessCurrency}) = ${businessCurrency} then ${schema.lead.amountCents} else 0 end), 0)::int`,
+            cents: sql<number>`coalesce(max(case when ${schema.lead.amountCents} is not null and coalesce(${schema.lead.currency}, ${businessCurrency}) = ${businessCurrency} then ${schema.lead.amountCents} else 0 end), 0)::float8`,
           })
           .from(schema.leadStageEvent)
           .innerJoin(schema.lead, eq(schema.lead.id, schema.leadStageEvent.leadId))

@@ -1,3 +1,4 @@
+import { arrancarBarrido } from "@/server/cotizaciones/barrido";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { mediaDirStatus } from "@/server/media-dir";
@@ -135,4 +136,9 @@ export function resumeWebhooks(): void {
  */
 export function resumeAutomatizaciones(): void {
   startAutomatizacionesWorker();
+}
+
+/** SYNKORA — Sigue las cotizaciones que quedaron en camino. */
+export function resumeCotizaciones(): void {
+  arrancarBarrido();
 }

@@ -37,6 +37,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FichaPanel } from "@/components/ficha-panel";
+import { CotizarContacto } from "@/components/cotizaciones/cotizar-contacto";
 import { DeleteConversationDialog } from "./delete-conversation-dialog";
 
 type DuracionPausa = "1h" | "manana" | "indefinida";
@@ -432,6 +433,14 @@ export function ContactPanel({
         {/* Ficha: lo que se SABE del lead. Va antes de Notas —lo que alguien
             OPINA— porque es lo que se consulta a mitad de una conversación. */}
         <FichaPanel ficha={ficha} onSave={saveFicha} />
+
+        <CotizarContacto
+          key={`cot-${conversation.id}`}
+          contactId={contactId}
+          nombre={conversation.contact.name}
+          telefono={conversation.contact.phone}
+          ficha={ficha}
+        />
 
         <SeguimientosContacto
           key={conversation.id}

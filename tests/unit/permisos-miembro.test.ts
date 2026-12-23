@@ -19,7 +19,7 @@ vi.mock("@/lib/auth/session", () => ({
 const RAIZ = join(process.cwd(), "src/app/api");
 
 /** Con otra puerta (llave, firma, OAuth), con su propia prueba, o de desarrollo. */
-const OTRA_PUERTA = ["auth/", "bot/", "dev/", "oauth/", "settings/", "v1/", "webhooks/"];
+const OTRA_PUERTA = ["auth/", "bot/", "cotizaciones/entrada/", "dev/", "oauth/", "settings/", "v1/", "webhooks/"];
 
 const SOLO_CONFIGURA = [
   "agent/profile PUT",
@@ -73,6 +73,10 @@ const TODO_EL_EQUIPO = [
   "conversations/[id]/notes POST",
   "conversations/[id]/pin DELETE",
   "conversations/[id]/pin POST",
+  "cotizaciones POST",
+  "cotizaciones/[id] DELETE",
+  "cotizaciones/[id] PUT",
+  "cotizaciones/[id]/enviar POST",
   "followups POST",
   "followups/[id]/cancel POST",
   "pipeline/leads/[id] PATCH",
@@ -94,7 +98,7 @@ const escrituras = rutas(RAIZ)
   .flatMap(({ rel, p }) =>
     [
       ...readFileSync(p, "utf8").matchAll(
-        /export (?:const|async function) (POST|PUT|PATCH|DELETE)\b(?:\s*=\s*(?:soloConAutomatizaciones\()?([A-Za-z]+)\()?/g
+        /export (?:const|async function) (POST|PUT|PATCH|DELETE)\b(?:\s*=\s*(?:(?:soloConAutomatizaciones|soloConCotizaciones)\(\s*)?([A-Za-z]+)\()?/g
       ),
     ].map((m) => ({ clave: `${rel} ${m[1]}`, envoltorio: m[2] ?? "(sin envoltorio)" }))
   );

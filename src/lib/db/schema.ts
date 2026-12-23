@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -9,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { CotizacionInput, SolicitudWeb } from "@/lib/cotizaciones";
 import { sql } from "drizzle-orm";
 
 /**
@@ -247,7 +249,7 @@ export const lead = pgTable(
      * no es lo mismo que cero: un trato sin monto no vale $0, simplemente no se
      * sabe, y el tablero lo dice con palabras en vez de sumar un cero.
      */
-    amountCents: integer("amount_cents"),
+    amountCents: bigint("amount_cents", { mode: "number" }),
     /** Moneda del monto; la del negocio al capturarlo (Ajustes → Marca). */
     currency: text("currency"),
     /**
@@ -1862,5 +1864,56 @@ export const scheduledFollowup = pgTable(
     index("scheduled_followup_status_due_idx").on(t.status, t.dueAt),
     index("scheduled_followup_contact_sent_idx").on(t.organizationId, t.contactId, t.sentAt),
     index("scheduled_followup_org_status_due_idx").on(t.organizationId, t.status, t.dueAt),
+  ]
+);
+
+/* ============================================================
+ * SYNKORA — Cotizaciones
+ * ============================================================ */
+
+/**
+ * Una cotización. El PDF, el número y el correo los pone la hoja del negocio
+ * por n8n; esta fila es lo que el equipo escribió y en qué va.
+ */
+export const quote = pgTable(
+  "quote",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** Borrar un contacto no borra lo que ya se le cotizó. */
+    contactId: text("contact_id").references(() => contact.id, { onDelete: "set null" }),
+    status: text("status", {
+      enum: ["borrador", "previa_pedida", "previa_lista", "envio_pedido", "enviada", "error"],
+    })
+      .notNull()
+      .default("borrador"),
+    origin: text("origin", { enum: ["manual", "web"] }).notNull().default("manual"),
+    /** Lo que el vendedor llena (`CotizacionInput`). */
+    data: jsonb("data").$type<CotizacionInput>().notNull(),
+    /** Lo que llegó con el formulario de la web, tal cual. */
+    request: jsonb("request").$type<SolicitudWeb>(),
+    /** «AAAA-MM-DD HH:MM» del negocio: con el nombre, es la referencia en la hoja. */
+    sheetDate: text("sheet_date").notNull(),
+    /** Evita duplicar una solicitud web si n8n la reintenta. */
+    externalKey: text("external_key"),
+    number: text("number"),
+    totalCents: bigint("total_cents", { mode: "number" }),
+    detail: text("detail"),
+    /** Falta entregarle el pedido a n8n (o hay que repetirlo). */
+    pushPending: boolean("push_pending").notNull().default(false),
+    pushedAt: timestamp("pushed_at"),
+    requestedAt: timestamp("requested_at"),
+    sentAt: timestamp("sent_at"),
+    createdBy: text("created_by"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("quote_org_external_uq").on(t.organizationId, t.externalKey),
+    index("quote_org_created_idx").on(t.organizationId, t.createdAt),
+    index("quote_org_contact_idx").on(t.organizationId, t.contactId),
+    index("quote_status_idx").on(t.status),
   ]
 );

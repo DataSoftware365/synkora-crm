@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   ChartColumn,
+  FileText,
   FlaskConical,
   Inbox,
   Kanban,
@@ -49,10 +50,13 @@ export const SETTINGS_ITEM: NavItem = {
  */
 export function appNavGroups({
   agenda = false,
+  cotizaciones = false,
   role,
 }: {
   /** 015 — "Citas" solo existe si esta instancia encendió la agenda. */
   agenda?: boolean;
+  /** SYNKORA — "Cotizaciones" solo con el cotizador conectado. */
+  cotizaciones?: boolean;
   /** #86 — La guía de inicio solo para quien puede configurar. */
   role?: string | null;
 }): NavGroup[] {
@@ -64,6 +68,7 @@ export function appNavGroups({
   // Citas va después de Contactos: es el paso siguiente de un trato, no una
   // sección aparte.
   if (agenda) trabajo.push({ href: "/bookings", label: "Citas", icon: CalendarDays });
+  if (cotizaciones) trabajo.push({ href: "/cotizaciones", label: "Cotizaciones", icon: FileText });
 
   const agente: NavItem[] = [];
   // Un miembro del equipo no puede hacer ninguno de los pasos de la guía.

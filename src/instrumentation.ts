@@ -10,6 +10,7 @@ export async function register(): Promise<void> {
       cleanupOrphanRuns,
       encryptLegacySecrets,
       resumeAutomatizaciones,
+      resumeCotizaciones,
       resumeDispatch,
       resumeWebhooks,
     } = await import("./instrumentation-node");
@@ -19,5 +20,6 @@ export async function register(): Promise<void> {
     resumeDispatch();
     resumeWebhooks();
     resumeAutomatizaciones();
+    resumeCotizaciones();
   }
 }
