@@ -5,8 +5,10 @@ import { Plus, Trash2 } from "lucide-react";
 import {
   EDITABLES,
   ESTADO_LABEL,
+  MAX_EQUIPOS,
   TIPOS,
   TIPO_LABEL,
+  agregarEquipo,
   esAlquiler,
   esMensual,
   faltantes,
@@ -409,15 +411,22 @@ export function CotizacionDialog({
               </div>
             );
           })}
-          {c.tipo === "propuesta" && c.lineas.length < 10 && (
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => poner({ lineas: [...c.lineas, { ...LINEA }] })}
-            >
-              <Plus className="mr-1.5 h-4 w-4" /> Agregar equipo
-            </Button>
+          {c.lineas.length < MAX_EQUIPOS && (
+            <div className="space-y-1">
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => poner(agregarEquipo(c))}
+              >
+                <Plus className="mr-1.5 h-4 w-4" /> Agregar otro equipo
+              </Button>
+              {c.tipo !== "propuesta" && (
+                <p className="text-xs text-muted-foreground">
+                  Puede ser otro modelo, para comprar o alquilar. La cotización pasa a ser una propuesta.
+                </p>
+              )}
+            </div>
           )}
 
           <Campo label="Párrafo para la cotización (opcional)">

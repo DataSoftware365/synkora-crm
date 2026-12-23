@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_EQUIPOS,
+  agregarEquipo,
   cotizacionSchema,
   desdeFormularioWeb,
   faltantes,
@@ -100,4 +102,23 @@ it("el menú solo la enseña con el cotizador conectado", () => {
   const hay = (cotizaciones: boolean) =>
     appNavGroups({ cotizaciones, role: "owner" })[0]!.items.some((i) => i.href === "/cotizaciones");
   expect([hay(true), hay(false)]).toEqual([true, false]);
+});
+
+describe("agregar otro equipo", () => {
+  it("una venta o un alquiler pasa a propuesta sin perder lo escrito", () => {
+    const venta = agregarEquipo(c());
+    expect(venta.tipo).toBe("propuesta");
+    expect(venta.lineas).toEqual([linea, { modalidad: "comprar", equipo: "", cantidad: 1, precio: null }]);
+    const conClics = { ...linea, clicsIncluidos: 1000, clicBn: 45 };
+    expect(agregarEquipo(c({ tipo: "alquiler", lineas: [conClics] })).lineas[0]).toEqual({
+      ...conClics,
+      modalidad: "alquilar",
+    });
+  });
+  it("una propuesta conserva la modalidad de cada equipo y respeta el tope", () => {
+    const mixta = c({ tipo: "propuesta", lineas: [linea, { ...linea, modalidad: "alquilar" }] });
+    expect(agregarEquipo(mixta).lineas.map((l) => l.modalidad)).toEqual(["comprar", "alquilar", "comprar"]);
+    const llena = c({ tipo: "propuesta", lineas: Array.from({ length: MAX_EQUIPOS }, () => linea) });
+    expect(agregarEquipo(llena).lineas).toHaveLength(MAX_EQUIPOS);
+  });
 });

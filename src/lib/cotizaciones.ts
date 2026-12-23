@@ -146,6 +146,26 @@ export function esAlquiler(tipo: TipoCotizacion, l: { modalidad: string }): bool
   return tipo === "alquiler" || (tipo === "propuesta" && l.modalidad === "alquilar");
 }
 
+export const MAX_EQUIPOS = 10;
+
+/**
+ * Suma otro equipo. Venta y alquiler llevan uno solo, así que la cotización
+ * pasa a propuesta y lo ya escrito conserva su modalidad.
+ */
+export function agregarEquipo(
+  c: Pick<CotizacionInput, "tipo" | "lineas">,
+): Pick<CotizacionInput, "tipo" | "lineas"> {
+  if (c.lineas.length >= MAX_EQUIPOS) return { tipo: c.tipo, lineas: c.lineas };
+  const lineas = c.lineas.map((l) => ({
+    ...l,
+    modalidad: esAlquiler(c.tipo, l) ? ("alquilar" as const) : ("comprar" as const),
+  }));
+  return {
+    tipo: "propuesta",
+    lineas: [...lineas, { modalidad: "comprar", equipo: "", cantidad: 1, precio: null }],
+  };
+}
+
 export function subtotalLinea(l: LineaCotizacion): number {
   return (l.precio ?? 0) * l.cantidad;
 }
